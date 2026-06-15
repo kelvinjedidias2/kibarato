@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KI BARATO</title>
+</head>
+<body>
+
+    <h1>🛒 KI BARATO</h1>
+    <h2>Supermercado Online</h2>
+
+    {% for product in products %}
+        <hr>
+
+        <h3>{{ product.name }}</h3>
+
+        <p>
+            Categoria:
+            {{ product.category }}
+        </p>
+
+        <p>
+            Preço:
+            R$ {{ product.price }}
+        </p>
+
+        <p>
+            Estoque:
+            {{ product.stock }}
+        </p>
+
+    {% endfor %}
+
+</body>
+</html>
