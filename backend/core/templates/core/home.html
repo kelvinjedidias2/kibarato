@@ -1,34 +1,82 @@
 <!DOCTYPE html>
-<html>
+
+<html lang="pt-br">
+
 <head>
-    <title>KI BARATO</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>KI BARATO</title>
+
+<link
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
 </head>
+
 <body>
 
-    <h1>🛒 KI BARATO</h1>
-    <h2>Supermercado Online</h2>
+<nav class="navbar navbar-dark bg-success">
 
-    {% for product in products %}
-        <hr>
+<div class="container">
 
-        <h3>{{ product.name }}</h3>
+<h2 class="text-white">
 
-        <p>
-            Categoria:
-            {{ product.category }}
-        </p>
+🛒 KI BARATO
 
-        <p>
-            Preço:
-            R$ {{ product.price }}
-        </p>
+</h2>
 
-        <p>
-            Estoque:
-            {{ product.stock }}
-        </p>
+</div>
 
-    {% endfor %}
+</nav>
+
+
+<div class="container mt-4">
+
+<h3>Supermercado Online</h3>
+
+<input
+class="form-control mb-4"
+placeholder="Pesquisar produtos">
+
+<div class="row">
+
+{% for product in products %}
+
+<div class="col-md-4">
+
+<div class="card mb-4 shadow">
+
+<div class="card-body">
+
+<h4>{{ product.name }}</h4>
+
+<p>Categoria: {{ product.category }}</p>
+
+<h5>R$ {{ product.price }}</h5>
+
+<p>Estoque: {{ product.stock }}</p>
+
+<button class="btn btn-success">
+
+🛒 Adicionar ao carrinho
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
 
 </body>
+
 </html>
