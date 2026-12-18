@@ -1,14 +1,15 @@
 from django.contrib import admin
+from stores.admin import PlatformOnlyAdmin
 from .models import Category, Product
 
 
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(PlatformOnlyAdmin):
     list_display = ("id", "name")
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(PlatformOnlyAdmin):
     list_display = (
         "id",
         "name",
