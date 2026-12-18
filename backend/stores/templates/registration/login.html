@@ -1,0 +1,2 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Entrar</title></head><body><h1>Entrar na gestão</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Entrar</button></form></body></html>

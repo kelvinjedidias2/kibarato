@@ -1,0 +1,2 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Nova filial</title></head><body>
+<h1>Criar filial de {{ network.name }}</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>Criar</button></form><a href="{% url 'management-dashboard' %}">Voltar</a></body></html>

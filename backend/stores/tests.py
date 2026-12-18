@@ -86,3 +86,47 @@ class IsolationTests(TestCase):
             content_type__app_label="products", codename="view_product"))
         self.client.force_login(self.manager)
         self.assertEqual(self.client.get("/admin/products/product/").status_code, 403)
+
+    def test_public_catalog_uses_only_store_offer(self):
+        response = self.client.get("/loja/a/")
+        self.assertContains(response, "10.00")
+        self.assertNotContains(response, "12.00")
+        self.assertNotContains(response, "999")
+        self.assertNotContains(response, "99.00")
+
+    def test_public_search(self):
+        self.assertContains(self.client.get("/loja/a/?q=arroz"), "Arroz")
+        self.assertNotContains(self.client.get("/loja/a/?q=feijao"), "Arroz")
+
+    def test_private_store_not_public(self):
+        self.a.public = False
+        self.a.save()
+        self.assertEqual(self.client.get("/loja/a/").status_code, 404)
+
+    def test_owner_creates_store_in_own_network(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(f"/gestao/rede/{self.network.pk}/nova-loja/",
+                                    {"name": "Filial 3", "slug": "filial-3", "network": self.c.network_id})
+        self.assertRedirects(response, "/gestao/")
+        self.assertEqual(Store.objects.get(slug="filial-3").network, self.network)
+
+    def test_other_owner_cannot_create_store_by_guessing_id(self):
+        self.client.force_login(self.other)
+        response = self.client.post(f"/gestao/rede/{self.network.pk}/nova-loja/",
+                                    {"name": "Invasora", "slug": "invasora"})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Store.objects.filter(slug="invasora").exists())
+
+    def test_inventory_access(self):
+        self.assertEqual(self.client.get("/gestao/loja/a/estoque/").status_code, 302)
+        self.client.force_login(self.manager)
+        self.assertEqual(self.client.get("/gestao/loja/a/estoque/").status_code, 200)
+        self.assertEqual(self.client.get("/gestao/loja/b/estoque/").status_code, 404)
+        self.client.force_login(self.cashier)
+        self.assertEqual(self.client.get("/gestao/loja/a/estoque/").status_code, 404)
+
+    def test_dashboard_does_not_show_other_network(self):
+        self.client.force_login(self.owner)
+        response = self.client.get("/gestao/")
+        self.assertContains(response, "Rede A")
+        self.assertNotContains(response, "Rede B")

@@ -1,0 +1,3 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Estoque</title></head><body>
+<h1>Estoque — {{ store.name }}</h1><a href="{% url 'management-dashboard' %}">Voltar</a>
+<table><thead><tr><th>Produto</th><th>Preço</th><th>Saldo</th></tr></thead><tbody>{% for offer in offers %}<tr><td>{{ offer.product.name }}</td><td>{{ offer.price }}</td><td>{{ offer.stock }}</td></tr>{% empty %}<tr><td colspan="3">Sem ofertas cadastradas.</td></tr>{% endfor %}</tbody></table></body></html>
