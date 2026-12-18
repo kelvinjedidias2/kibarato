@@ -130,3 +130,24 @@ class IsolationTests(TestCase):
         response = self.client.get("/gestao/")
         self.assertContains(response, "Rede A")
         self.assertNotContains(response, "Rede B")
+
+    def test_legacy_import_is_explicit_and_idempotent(self):
+        from io import StringIO
+        from django.core.management import call_command
+        new = Store.objects.create(network=self.network, name="Origem", slug="origem")
+        call_command("import_legacy_offers", store=new.slug, stdout=StringIO())
+        self.assertFalse(new.offers.exists())
+        call_command("import_legacy_offers", store=new.slug, apply=True, stdout=StringIO())
+        offer = new.offers.get(product=self.product)
+        self.assertEqual(offer.stock, 999)
+        offer.stock = 5
+        offer.save()
+        call_command("import_legacy_offers", store=new.slug, apply=True, stdout=StringIO())
+        self.assertEqual(new.offers.get(product=self.product).stock, 5)
+        self.assertFalse(self.c.offers.exists())
+
+    def test_inactive_product_hidden_in_public_store(self):
+        self.product.active = False
+        self.product.save()
+        self.assertFalse(public_offers(self.a).exists())
+        self.assertFalse(public_offers(self.b).exists())

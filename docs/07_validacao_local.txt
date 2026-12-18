@@ -1,0 +1,15 @@
+Registro da validação local de 17/12/2026, anterior à publicação da branch de revisão.
+Base: 6ebb828249a2744086761f06a3a9fe8eb9cb5993
+39 blobs: 0 divergências de SHA Git.
+Patches 01, 02, 03: git apply --check + git apply em ordem em cópia limpa, todos OK.
+Python 3.12.16; Django 5.2.8.
+System check identified no issues (0 silenced).
+Creating test database for alias 'default'...
+..................
+Ran 18 tests in 0.071s
+OK
+Destroying test database for alias 'default'...
+No changes detected (makemigrations --check --dry-run)
+Banco usado: SQLite temporário.
+PostgreSQL: tentativa de iniciar servidor temporário falhou com PermissionError: [Errno 1] Operation not permitted na criação de socket AF_UNIX. Docker não disponível no executor. Testes PostgreSQL 17 pendentes.
+Nenhum commit, push ou alteração remota.
