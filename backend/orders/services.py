@@ -50,4 +50,6 @@ def checkout_web(*, store_id, request_id, basket, actor=None):
         total += line.subtotal
     order.total = total
     order.save(update_fields=["total"])
+    from fiscal.services import capture_order_context
+    capture_order_context(order)
     return order

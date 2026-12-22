@@ -1,0 +1,3 @@
+{% extends "fiscal/base.html" %}{% block content %}<h1>Contexto do pedido {{ order.id }}</h1>
+<section><h2>Dados registrados</h2><p>Data local: {{ order.fiscal_context.local_date|default:"Não determinada" }}</p><p>Estado: pendente de validação fiscal.</p><pre>{{ order.fiscal_context.payload }}</pre></section>
+{% for line in order.lines.all %}<section><h3>{{ line.name }}</h3><pre>{{ line.fiscal_context.payload }}</pre></section>{% endfor %}{% endblock %}

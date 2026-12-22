@@ -14,6 +14,6 @@
 <h2>Filiais</h2>
 {% for row in rows %}<article class="panel"><div class="store-head"><strong>{{ row.store.name }}</strong><span class="muted">{{ row.store.network }} · {{ row.store.active|yesno:"Ativa,Desativada" }}</span></div>
 {% if row.can_manage %}<div class="store-metrics"><span>Pedidos: <strong>{{ row.orders }}</strong></span><span>Vendas: <strong>R$ {{ row.revenue }}</strong></span><span>Estoque: <strong>{{ row.units }}</strong></span><span>Ofertas ativas: <strong>{{ row.products }}</strong></span></div>
-<div class="actions"><a class="button" href="{% url 'store-inventory' row.store.slug %}">Estoque</a><a href="{% url 'store-orders' row.store.slug %}">Pedidos</a>{% if user.is_superuser or row.store.network.owner_id == user.id %}<a href="{% url 'store-employees' row.store.slug %}">Funcionários</a>{% endif %}</div>
+<div class="actions"><a class="button" href="{% url 'store-inventory' row.store.slug %}">Estoque</a><a href="{% url 'store-orders' row.store.slug %}">Pedidos</a>{% if user.is_superuser or row.store.network.owner_id == user.id %}<a href="{% url 'store-employees' row.store.slug %}">Funcionários</a><a href="{% url 'fiscal-overview' row.store.slug %}">Fiscal</a>{% endif %}</div>
 {% else %}<p class="muted">Operador de caixa — acesso de gestão restrito.</p>{% endif %}</article>{% empty %}<p>Nenhuma loja atribuída.</p>{% endfor %}
 </main></body></html>

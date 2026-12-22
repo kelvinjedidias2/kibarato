@@ -1,0 +1,4 @@
+{% extends "fiscal/base.html" %}{% block content %}<h1>Simulação — {{ offer.product.name }}</h1>
+<p>Informe uma base de cálculo externa à venda, conforme orientação contábil. O resultado é parcial e não será registrado no pedido.</p>
+<form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button>Simular</button></form>
+{% if result %}<section><h2>Resultado ilustrativo</h2><p>Referência: {{ result.reference }}</p><p>CBS: R$ {{ result.cbs }}</p><p>IBS estadual: R$ {{ result.ibs_state }}</p><p>IBS municipal: R$ {{ result.ibs_city }}</p><h3>Total parcial: R$ {{ result.total }}</h3><p>{{ result.notice }}</p></section>{% endif %}{% endblock %}
