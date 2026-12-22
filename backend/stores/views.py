@@ -36,3 +36,107 @@ def inventory(request, slug):
         "store": store,
         "offers": store.offers.select_related("product"),
     })
+
+
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from .access import owned_store
+from .forms import EmployeeForm, MembershipForm, OfferCreateForm, OfferUpdateForm, MovementForm
+from .models import StoreMembership, StoreProduct
+from .services import record_movement
+
+
+def _form_page(request, store, form, title):
+    return render(request, "stores/form.html", {"store": store, "form": form, "title": title})
+
+
+@login_required
+def employees(request, slug):
+    store = owned_store(request.user, slug)
+    return render(request, "stores/employees.html", {"store": store,
+        "memberships": store.memberships.select_related("user").order_by("user__username")})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def create_employee(request, slug):
+    store = owned_store(request.user, slug)
+    form = EmployeeForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                user = form.save()
+                StoreMembership.objects.create(store=store, user=user, role=form.cleaned_data["role"])
+        except IntegrityError:
+            form.add_error(None, "Não foi possível criar a conta. Escolha outro nome de usuário.")
+        else:
+            return redirect("store-employees", slug=store.slug)
+    return _form_page(request, store, form, "Criar funcionário")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def edit_employee(request, slug, membership_id):
+    store = owned_store(request.user, slug)
+    membership = get_object_or_404(store.memberships, pk=membership_id)
+    form = MembershipForm(request.POST if request.method == "POST" else None, instance=membership)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("store-employees", slug=store.slug)
+    return _form_page(request, store, form, "Editar acesso do funcionário")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def create_offer(request, slug):
+    store = managed_store(request.user, slug)
+    form = OfferCreateForm(request.POST if request.method == "POST" else None, store=store)
+    if request.method == "POST" and form.is_valid():
+        offer = form.save(commit=False)
+        offer.store = store
+        try:
+            with transaction.atomic():
+                offer.save()
+        except IntegrityError:
+            form.add_error(None, "Oferta duplicada ou inválida.")
+        else:
+            return redirect("store-inventory", slug=store.slug)
+    return _form_page(request, store, form, "Cadastrar oferta")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def edit_offer(request, slug, offer_id):
+    store = managed_store(request.user, slug)
+    offer = get_object_or_404(store.offers, pk=offer_id)
+    form = OfferUpdateForm(request.POST if request.method == "POST" else None, instance=offer)
+    if request.method == "POST" and form.is_valid():
+        # Não sobrescrever o saldo que outro caixa pode ter alterado.
+        form.save(commit=False).save(update_fields=["price", "active"])
+        return redirect("store-inventory", slug=store.slug)
+    return _form_page(request, store, form, "Editar oferta")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def adjust_stock(request, slug, offer_id):
+    store = managed_store(request.user, slug)
+    offer = get_object_or_404(store.offers, pk=offer_id)
+    form = MovementForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            record_movement(store_id=store.pk, offer_id=offer.pk,
+                            actor=request.user, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            return redirect("store-inventory", slug=store.slug)
+    return _form_page(request, store, form, "Movimentar estoque: " + offer.product.name)
+
+
+@login_required
+def movement_history(request, slug, offer_id):
+    store = managed_store(request.user, slug)
+    offer = get_object_or_404(store.offers, pk=offer_id)
+    return render(request, "stores/movements.html", {"store": store, "offer": offer,
+        "movements": offer.movements.select_related("actor")[:100]})

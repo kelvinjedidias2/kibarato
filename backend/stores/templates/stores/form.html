@@ -1,0 +1,3 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{{ title }}</title></head><body>
+<h1>{{ title }}</h1><p>Filial: {{ store.name }}</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Salvar</button></form>
+<a href="{% url 'management-dashboard' %}">Voltar à gestão</a></body></html>

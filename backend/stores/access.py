@@ -39,3 +39,11 @@ def public_offers(store):
         store=store, store__active=True, store__public=True,
         active=True, product__active=True,
     ).select_related("product", "product__category")
+
+
+def owned_store(user, slug):
+    """Somente o dono da rede (ou administrador técnico) gerencia funcionários."""
+    qs = Store.objects.none()
+    if user.is_authenticated and user.is_active:
+        qs = Store.objects.all() if user.is_superuser else Store.objects.filter(network__owner=user)
+    return get_object_or_404(qs, slug=slug)

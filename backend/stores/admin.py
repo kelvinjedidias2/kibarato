@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Network, Store, StoreMembership, StoreProduct
+from .models import Network, Store, StoreMembership, StoreProduct, InventoryMovement
 
 
 class PlatformOnlyAdmin(admin.ModelAdmin):
@@ -40,3 +40,30 @@ class StoreMembershipAdmin(PlatformOnlyAdmin):
 class StoreProductAdmin(PlatformOnlyAdmin):
     list_display = ("store", "product", "price", "stock", "active")
     list_filter = ("store", "active")
+
+
+    # Admin global não é uma rota alternativa para alterar o saldo.
+    readonly_fields = ("stock",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("stock", "store", "product") if obj else ("stock",)
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            obj.save(update_fields=["price", "active"])
+        else:
+            super().save_model(request, obj, form, change)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(InventoryMovement)
+class MovementAdmin(PlatformOnlyAdmin):
+    list_display = ("offer", "kind", "delta", "balance_after", "created_at")
+    def has_add_permission(self, request):
+        return False
+    def has_change_permission(self, request, obj=None):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False

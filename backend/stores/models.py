@@ -61,3 +61,28 @@ class StoreProduct(models.Model):
 
     def __str__(self):
         return f"{self.store} — {self.product}"
+
+
+class InventoryMovement(models.Model):
+    """Registro histórico: uma entrada/saída nunca altera o passado."""
+    class Kind(models.TextChoices):
+        OPENING = "opening", "Saldo inicial"
+        ADJUSTMENT = "adjustment", "Ajuste"
+        SALE = "sale", "Venda"
+
+    offer = models.ForeignKey(StoreProduct, on_delete=models.PROTECT, related_name="movements")
+    delta = models.IntegerField()
+    balance_after = models.PositiveIntegerField()
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    reason = models.CharField(max_length=250)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                              null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-id",)
+        constraints = [
+            models.CheckConstraint(condition=~Q(delta=0), name="movement_nonzero"),
+            models.CheckConstraint(condition=Q(balance_after__gte=0), name="movement_balance_nonnegative"),
+            models.CheckConstraint(condition=Q(kind__in=["opening", "adjustment", "sale"]), name="movement_kind_valid"),
+        ]

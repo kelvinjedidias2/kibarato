@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from products.models import Product
-from stores.models import Store, StoreProduct
+from stores.models import Store, StoreProduct, InventoryMovement
+from stores.services import record_movement
 
 
 class Command(BaseCommand):
@@ -29,9 +30,12 @@ class Command(BaseCommand):
             return
         created = 0
         for product in pending.iterator():
-            _, new = StoreProduct.objects.get_or_create(
+            offer, new = StoreProduct.objects.get_or_create(
                 store=store, product=product,
-                defaults={"price": product.price, "stock": product.stock, "active": product.active},
+                defaults={"price": product.price, "stock": 0, "active": product.active},
             )
+            if new and product.stock:
+                record_movement(store_id=store.pk, offer_id=offer.pk, delta=product.stock,
+                                kind=InventoryMovement.Kind.OPENING, reason="Importação legada")
             created += int(new)
         self.stdout.write(self.style.SUCCESS(f"{created} ofertas criadas; existentes preservadas."))

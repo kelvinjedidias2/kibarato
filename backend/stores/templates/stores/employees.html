@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Funcionários</title></head><body>
+<h1>Funcionários — {{ store.name }}</h1><a href="{% url 'create-employee' store.slug %}">Novo funcionário</a>
+<ul>{% for member in memberships %}<li>{{ member.user.username }} — {{ member.get_role_display }} — {{ member.active|yesno:"Ativo,Desativado" }} <a href="{% url 'edit-employee' store.slug member.id %}">Editar</a></li>{% empty %}<li>Nenhum funcionário.</li>{% endfor %}</ul>
+<a href="{% url 'management-dashboard' %}">Voltar</a></body></html>

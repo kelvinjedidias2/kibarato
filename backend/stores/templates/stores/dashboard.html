@@ -2,5 +2,5 @@
 <h1>Minhas lojas</h1>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sair</button></form>
 {% for network in networks %}<p>{{ network.name }} — <a href="{% url 'create-store' network.pk %}">Criar filial</a></p>{% endfor %}
-<ul>{% for store in stores %}<li>{{ store.network }} — {{ store.name }} — <a href="{% url 'store-inventory' store.slug %}">Consultar estoque (gestores)</a></li>{% empty %}<li>Nenhuma loja atribuída.</li>{% endfor %}</ul>
+<ul>{% for store in stores %}<li>{{ store.network }} — {{ store.name }} — <a href="{% url 'store-inventory' store.slug %}">Consultar estoque (gestores)</a> {% if user.is_superuser or store.network.owner_id == user.id %} — <a href="{% url 'store-employees' store.slug %}">Funcionários</a>{% endif %}</li>{% empty %}<li>Nenhuma loja atribuída.</li>{% endfor %}</ul>
 </body></html>

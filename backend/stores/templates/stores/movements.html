@@ -1,0 +1,5 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Histórico de estoque</title></head><body>
+<h1>{{ store.name }} — {{ offer.product.name }}</h1><p>Saldo: {{ offer.stock }}</p>
+<table><thead><tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Saldo após</th><th>Motivo</th><th>Responsável</th></tr></thead><tbody>
+{% for move in movements %}<tr><td>{{ move.created_at }}</td><td>{{ move.get_kind_display }}</td><td>{{ move.delta }}</td><td>{{ move.balance_after }}</td><td>{{ move.reason }}</td><td>{{ move.actor|default:"Sistema" }}</td></tr>{% empty %}<tr><td colspan="6">Sem movimentações.</td></tr>{% endfor %}</tbody></table>
+<a href="{% url 'store-inventory' store.slug %}">Voltar</a></body></html>
