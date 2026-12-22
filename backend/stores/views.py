@@ -77,7 +77,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from .access import owned_store
 from .forms import EmployeeForm, MembershipForm, OfferCreateForm, OfferUpdateForm, MovementForm
-from .models import StoreMembership, StoreProduct
+from .models import Store, StoreMembership, StoreProduct
 from .services import record_movement
 
 
@@ -131,6 +131,7 @@ def create_offer(request, slug):
         offer.store = store
         try:
             with transaction.atomic():
+                Store.objects.select_for_update().get(pk=store.pk)
                 offer.save()
         except IntegrityError:
             form.add_error(None, "Oferta duplicada ou inválida.")

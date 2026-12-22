@@ -107,3 +107,29 @@ class OrderFiscalContext(models.Model):
 class LineFiscalContext(models.Model):
     line = models.OneToOneField("orders.OrderLine", on_delete=models.PROTECT, related_name="fiscal_context")
     payload = models.JSONField(default=dict)
+
+
+class FiscalInventorySnapshot(models.Model):
+    """Registro do saldo sistêmico na data real da captura, não inventário físico."""
+    store = models.ForeignKey("stores.Store", on_delete=models.PROTECT, related_name="fiscal_inventories")
+    captured_at = models.DateTimeField()
+    local_date = models.DateField(null=True, blank=True)
+    cnpj = models.CharField(max_length=14, blank=True)
+    captured_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+    class Meta:
+        ordering = ("-captured_at", "-pk")
+
+
+class FiscalInventoryLine(models.Model):
+    snapshot = models.ForeignKey(FiscalInventorySnapshot, on_delete=models.PROTECT, related_name="lines")
+    offer = models.ForeignKey("stores.StoreProduct", on_delete=models.PROTECT)
+    name = models.CharField(max_length=250)
+    quantity = models.PositiveIntegerField()
+    active = models.BooleanField()
+    ncm = models.CharField(max_length=8, blank=True)
+    classification_reviewed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ("offer_id",)
+        constraints = [models.UniqueConstraint(fields=["snapshot", "offer"], name="fiscal_inventory_offer_unique")]

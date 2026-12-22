@@ -166,3 +166,54 @@ class FiscalTests(TestCase):
         self.assertEqual(order.total,Decimal("10"))
         self.assertIsNone(order.fiscal_context.local_date)
         self.assertIsNone(order.fiscal_context.payload["identity"])
+
+    def test_inventory_snapshot_keeps_current_stock_and_classification(self):
+        from .services import capture_inventory
+        from stores.services import record_movement
+        with patch("django.utils.timezone.now",return_value=datetime(2027,1,1,12,tzinfo=utc.utc)):
+            StoreProduct.objects.filter(pk=self.offer.pk).update(active=False)
+            snapshot=capture_inventory(store_id=self.store.pk,actor=self.owner)
+        line=snapshot.lines.get()
+        self.assertEqual(snapshot.local_date,DAY)
+        self.assertEqual(snapshot.cnpj,self.identity.cnpj)
+        self.assertEqual((line.quantity,line.ncm,line.active),(20,"12345678",False))
+        record_movement(store_id=self.store.pk,offer_id=self.offer.pk,delta=-3,reason="Teste")
+        OfferTaxVersion.objects.filter(pk=self.rule.pk).update(ncm="00000000")
+        line.refresh_from_db()
+        self.assertEqual((line.quantity,line.ncm),(20,"12345678"))
+        self.assertEqual(snapshot.lines.count(),1)
+
+    def test_inventory_export_scope_no_backdate_and_csv_safety(self):
+        import csv
+        import io
+        from .models import FiscalInventorySnapshot
+        Product.objects.filter(pk=self.offer.product_id).update(name="=1+1")
+        self.client.force_login(self.owner)
+        route="/gestao/fiscal/loja/a/inventario/"
+        with patch("django.utils.timezone.now",return_value=datetime(2026,12,21,12,tzinfo=utc.utc)):
+            self.assertEqual(self.client.post(route,{"day":"2027-01-01","store":self.outside.pk}).status_code,302)
+        snap=FiscalInventorySnapshot.objects.get()
+        self.assertEqual(snap.local_date,date(2026,12,21))
+        self.assertEqual(snap.store_id,self.store.pk)
+        url=route+f"{snap.pk}.csv"
+        response=self.client.get(url)
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response["Cache-Control"],"private, no-store")
+        row=list(csv.DictReader(io.StringIO(response.content.decode())))[0]
+        self.assertEqual(row["produto"],"'=1+1")
+        self.assertEqual(row["custo_unitario"],"")
+        self.assertEqual(row["documento_entrada"],"")
+        self.assertEqual(row["status"],"PENDENTE_CONFERENCIA")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url).status_code,404)
+        self.assertEqual(self.client.get(f"/gestao/fiscal/loja/b/inventario/{snap.pk}.csv").status_code,404)
+        self.client.force_login(self.manager)
+        self.assertEqual(self.client.post(route).status_code,404)
+        self.assertEqual(FiscalInventorySnapshot.objects.count(),1)
+
+    def test_inventory_capture_requires_csrf(self):
+        from .models import FiscalInventorySnapshot
+        strict=Client(enforce_csrf_checks=True)
+        strict.force_login(self.owner)
+        self.assertEqual(strict.post("/gestao/fiscal/loja/a/inventario/").status_code,403)
+        self.assertEqual(FiscalInventorySnapshot.objects.count(),0)

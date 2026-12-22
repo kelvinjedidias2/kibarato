@@ -1,5 +1,6 @@
 {% extends "fiscal/base.html" %}{% block content %}
 <h1>Configuração fiscal — {{ store.name }}</h1>
+<section><h2>Inventário de transição</h2><a class="button" href="{% url 'fiscal-inventory' store.slug %}">Capturar e exportar saldos</a></section>
 <section><h2>Estabelecimento</h2>{% if identity %}<p>{{ identity.legal_name }} · {{ identity.cnpj }} · {{ identity.uf }} · Município {{ identity.municipality_code }}</p>{% else %}<p>Identidade fiscal ainda não cadastrada.</p>{% endif %}<a class="button" href="{% url 'fiscal-identity' store.slug %}">Configurar identidade</a></section>
 <section><h2>Regime e vigência</h2>{% if identity %}<a class="button" href="{% url 'fiscal-regime' store.slug %}">Nova versão</a>{% endif %}
 <ul>{% for version in regimes %}<li>{{ version.valid_from }} — {{ version.get_regime_display }} — {{ version.reviewed|yesno:"Revisado para simulação,Pendente" }}{% if version.special_treatment or version.suframa %} · Tratamento especial{% endif %}</li>{% empty %}<li>Nenhum regime registrado.</li>{% endfor %}</ul></section>

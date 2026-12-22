@@ -92,3 +92,29 @@ def capture_order_context(order):
                 "ncm":rule.ncm,"gtin":rule.gtin,"cest":rule.cest,"cst":rule.cst,"cclass":rule.cclass,
                 "treatment":rule.treatment,"reviewed":rule.reviewed,"source":rule.source}
         LineFiscalContext.objects.create(line=line, payload=payload)
+
+
+@transaction.atomic
+def capture_inventory(*, store_id, actor):
+    """Fotografia do saldo atual; nunca aceita uma data retroativa nem calcula crédito."""
+    from django.utils import timezone
+    from stores.models import StoreProduct
+    from .models import FiscalInventorySnapshot, FiscalInventoryLine
+
+    # Mesma ordem de bloqueio do checkout/movimentação. Não bloqueia outras lojas.
+    store = Store.objects.select_for_update().get(pk=store_id)
+    offers = list(StoreProduct.objects.select_for_update(of=("self",)).filter(store=store)
+                  .select_related("product").prefetch_related("tax_versions").order_by("pk"))
+    moment = timezone.now()
+    identity = FiscalEstablishment.objects.filter(store=store).first()
+    day = moment.astimezone(ZoneInfo(identity.timezone_name)).date() if identity else None
+    snapshot = FiscalInventorySnapshot.objects.create(store=store, captured_at=moment,
+        local_date=day, cnpj=identity.cnpj if identity else "", captured_by=actor)
+    lines = []
+    for offer in offers:
+        rule = next((v for v in offer.tax_versions.all() if day and v.valid_from <= day), None)
+        lines.append(FiscalInventoryLine(snapshot=snapshot, offer=offer, name=offer.product.name,
+            quantity=offer.stock, active=offer.active, ncm=rule.ncm if rule else "",
+            classification_reviewed=bool(rule and rule.reviewed)))
+    FiscalInventoryLine.objects.bulk_create(lines, batch_size=500)
+    return snapshot

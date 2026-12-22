@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
 
-from .models import InventoryMovement, StoreProduct
+from .models import InventoryMovement, Store, StoreProduct
 
 MAX_STOCK = 2_147_483_647
 
@@ -19,6 +19,7 @@ def record_movement(*, store_id, offer_id, delta, reason, actor=None,
         raise ValidationError("Tipo de movimentação inválido.")
     # O bloqueio serializa alterações no PostgreSQL; o UPDATE condicional também
     # impede saldo negativo/overflow, sem depender de valores lidos no navegador.
+    Store.objects.select_for_update().get(pk=store_id)
     offer = StoreProduct.objects.select_for_update().get(pk=offer_id, store_id=store_id)
     if not 0 <= offer.stock + delta <= MAX_STOCK:
         raise ValidationError("Saldo insuficiente ou acima do limite permitido.")

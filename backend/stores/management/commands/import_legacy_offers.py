@@ -16,7 +16,8 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         try:
-            store = Store.objects.get(slug=options["store"])
+            query = Store.objects.select_for_update() if options["apply"] else Store.objects
+            store = query.get(slug=options["store"])
         except Store.DoesNotExist as exc:
             raise CommandError("Filial inexistente.") from exc
         products = Product.objects.all()

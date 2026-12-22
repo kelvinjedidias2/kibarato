@@ -106,3 +106,41 @@ def order_context(request, slug, order_id):
     order=get_object_or_404(Order.objects.select_related("fiscal_context").prefetch_related("lines__fiscal_context"),
                            store=store,pk=order_id,fiscal_context__isnull=False)
     return render(request,"fiscal/context.html",{"store":store,"order":order})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def inventory(request, slug):
+    from .services import capture_inventory
+    store = owned_store(request.user, slug)
+    if request.method == "POST":
+        capture_inventory(store_id=store.pk, actor=request.user)
+        return redirect("fiscal-inventory", slug=slug)
+    return render(request, "fiscal/inventory.html", {"store": store,
+        "snapshots": store.fiscal_inventories.all()[:50]})
+
+
+def csv_safe(value):
+    """Evitar interpretação de nomes fornecidos por usuários como fórmulas."""
+    value = str(value)
+    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")) else value
+
+
+@login_required
+@require_http_methods(["GET"])
+def inventory_csv(request, slug, snapshot_id):
+    import csv
+    from django.http import HttpResponse
+    store = owned_store(request.user, slug)
+    snapshot = get_object_or_404(store.fiscal_inventories, pk=snapshot_id)
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="inventario-{snapshot.pk}.csv"'
+    response["Cache-Control"] = "private, no-store"
+    writer = csv.writer(response)
+    writer.writerow(["captura_utc", "data_local", "cnpj", "oferta_id", "produto", "saldo_sistemico",
+                     "oferta_ativa", "ncm", "classificacao_revisada", "custo_unitario", "documento_entrada", "status"])
+    for line in snapshot.lines.iterator():
+        writer.writerow([snapshot.captured_at.isoformat(), snapshot.local_date or "", snapshot.cnpj,
+                         line.offer_id, csv_safe(line.name), line.quantity, int(line.active),
+                         line.ncm, int(line.classification_reviewed), "", "", "PENDENTE_CONFERENCIA"])
+    return response

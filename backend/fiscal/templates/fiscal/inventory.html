@@ -1,0 +1,8 @@
+{% extends "fiscal/base.html" %}{% block content %}
+<h1>Inventário de transição — {{ store.name }}</h1>
+<p>Registra o saldo sistêmico atual de todas as ofertas, inclusive inativas. Não retroage, não substitui contagem física e não concede crédito tributário. Custos e documentos de entrada ainda precisam ser conferidos.</p>
+<form method="post">{% csrf_token %}<button type="submit">Registrar saldo atual</button></form>
+<section><h2>Últimas capturas</h2><ul>{% for item in snapshots %}
+<li>{{ item.captured_at|date:"Y-m-d H:i:s T" }} · Data fiscal local: {{ item.local_date|default:"Não definida" }} · <a href="{% url 'fiscal-inventory-csv' store.slug item.pk %}">Exportar CSV</a></li>
+{% empty %}<li>Nenhuma captura realizada.</li>{% endfor %}</ul></section>
+{% endblock %}
