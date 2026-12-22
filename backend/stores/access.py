@@ -15,18 +15,21 @@ def visible_stores(user):
     ).distinct()
 
 
-def managed_store(user, slug):
-    """Somente proprietário ou gerente ativo; operador não edita estoque."""
-    qs = visible_stores(user)
+def manageable_stores(user):
+    """Consulta reutilizável: só dono, superusuário ou gerente ativo."""
     if not user.is_authenticated or not user.is_active:
-        return get_object_or_404(qs, slug=slug)
-    if not user.is_superuser:
-        qs = qs.filter(
-            Q(network__owner=user)
-            | Q(memberships__user=user, memberships__active=True,
-                memberships__role="manager", active=True)
-        ).distinct()
-    return get_object_or_404(qs, slug=slug)
+        return Store.objects.none()
+    if user.is_superuser:
+        return Store.objects.all()
+    return Store.objects.filter(
+        Q(network__owner=user)
+        | Q(memberships__user=user, memberships__active=True,
+            memberships__role="manager", active=True)
+    ).distinct()
+
+
+def managed_store(user, slug):
+    return get_object_or_404(manageable_stores(user), slug=slug)
 
 
 def public_stores():

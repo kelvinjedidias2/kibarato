@@ -1,6 +1,19 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Gestão KI BARATO</title></head><body>
-<h1>Minhas lojas</h1>
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sair</button></form>
-{% for network in networks %}<p>{{ network.name }} — <a href="{% url 'create-store' network.pk %}">Criar filial</a></p>{% endfor %}
-<ul>{% for store in stores %}<li>{{ store.network }} — {{ store.name }} — <a href="{% url 'store-inventory' store.slug %}">Consultar estoque (gestores)</a> {% if user.is_superuser or store.network.owner_id == user.id %} — <a href="{% url 'store-employees' store.slug %}">Funcionários</a>{% endif %}</li>{% empty %}<li>Nenhuma loja atribuída.</li>{% endfor %}</ul>
-</body></html>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestão KI BARATO</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#f3f6f4;color:#172a20;margin:0}header{background:#125b3b;color:#fff;padding:1rem 5%;display:flex;align-items:center;justify-content:space-between;gap:1rem}h1,h2{margin:.25rem 0}main{max-width:1100px;margin:auto;padding:1.4rem}a{color:#146344}button,.button{border:0;background:#146344;color:white;padding:.65rem .9rem;border-radius:.4rem;text-decoration:none;font:inherit;cursor:pointer}header button{background:#fff;color:#125b3b}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}.card,.panel{background:#fff;border:1px solid #dce4de;border-radius:.6rem;padding:1.1rem}.card strong{display:block;font-size:1.8rem;margin-top:.5rem}.panel{margin-bottom:1rem}.actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}.muted{color:#52655a}select{font:inherit;padding:.5rem;border-radius:.3rem;border:1px solid #9eb1a3}.store-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}.store-metrics{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.8rem}
+</style></head><body>
+<header><div><strong>KI BARATO</strong><div>Gestão de supermercados</div></div><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sair</button></form></header>
+<main><h1>Minhas lojas</h1><p class="muted">Olá, {{ user.username }}. Visão das filiais autorizadas.</p>
+{% if has_managed_stores %}
+<form method="get"><label for="period">Período de vendas</label> <select id="period" name="period">
+<option value="1" {% if period == '1' %}selected{% endif %}>Últimas 24 horas</option><option value="7" {% if period == '7' %}selected{% endif %}>Últimos 7 dias</option><option value="30" {% if period == '30' %}selected{% endif %}>Últimos 30 dias</option><option value="all" {% if period == 'all' %}selected{% endif %}>Todo o histórico</option></select> <button>Filtrar</button></form>
+<div class="cards"><div class="card">Vendas demonstrativas<strong>R$ {{ total_revenue }}</strong></div><div class="card">Pedidos<strong>{{ total_orders }}</strong></div><div class="card">Unidades disponíveis agora<strong>{{ total_units }}</strong></div></div>
+{% endif %}
+{% for network in networks %}<div class="panel"><strong>{{ network.name }}</strong> <a class="button" href="{% url 'create-store' network.pk %}">Criar filial</a></div>{% endfor %}
+<h2>Filiais</h2>
+{% for row in rows %}<article class="panel"><div class="store-head"><strong>{{ row.store.name }}</strong><span class="muted">{{ row.store.network }} · {{ row.store.active|yesno:"Ativa,Desativada" }}</span></div>
+{% if row.can_manage %}<div class="store-metrics"><span>Pedidos: <strong>{{ row.orders }}</strong></span><span>Vendas: <strong>R$ {{ row.revenue }}</strong></span><span>Estoque: <strong>{{ row.units }}</strong></span><span>Ofertas ativas: <strong>{{ row.products }}</strong></span></div>
+<div class="actions"><a class="button" href="{% url 'store-inventory' row.store.slug %}">Estoque</a><a href="{% url 'store-orders' row.store.slug %}">Pedidos</a>{% if user.is_superuser or row.store.network.owner_id == user.id %}<a href="{% url 'store-employees' row.store.slug %}">Funcionários</a>{% endif %}</div>
+{% else %}<p class="muted">Operador de caixa — acesso de gestão restrito.</p>{% endif %}</article>{% empty %}<p>Nenhuma loja atribuída.</p>{% endfor %}
+</main></body></html>

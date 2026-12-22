@@ -1,17 +1,52 @@
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Sum
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .access import managed_store, visible_stores
+from .access import manageable_stores, managed_store, visible_stores
 from .forms import StoreForm
 from .models import Network
 
 
 @login_required
 def dashboard(request):
+    from orders.models import Order
+    period = request.GET.get("period", "7")
+    if period not in {"1", "7", "30", "all"}:
+        period = "7"
+    manageable = manageable_stores(request.user)
+    orders = Order.objects.filter(store__in=manageable)
+    if period != "all":
+        orders = orders.filter(created_at__gte=timezone.now() - timedelta(days=int(period)))
+    # Agregar pedidos e ofertas separadamente evita a multiplicação de linhas
+    # que ocorreria com dois JOINs 1:N no mesmo GROUP BY.
+    sales = {row["store_id"]: row for row in orders.values("store_id").annotate(
+        orders=Count("id"), revenue=Sum("total"))}
+    stock = {row["store_id"]: row for row in StoreProduct.objects.filter(
+        store__in=manageable, active=True, product__active=True
+    ).values("store_id").annotate(units=Sum("stock"), products=Count("id"))}
+    stores = list(visible_stores(request.user).select_related("network").order_by("name"))
+    managed_ids = set(manageable.values_list("id", flat=True))
+    rows = []
+    for store in stores:
+        if store.pk in managed_ids:
+            rows.append({"store":store, "can_manage":True,
+                "orders":sales.get(store.pk, {}).get("orders", 0),
+                "revenue":sales.get(store.pk, {}).get("revenue") or Decimal("0.00"),
+                "units":stock.get(store.pk, {}).get("units") or 0,
+                "products":stock.get(store.pk, {}).get("products", 0)})
+        else:
+            rows.append({"store":store, "can_manage":False})
     return render(request, "stores/dashboard.html", {
-        "stores": visible_stores(request.user).select_related("network"),
-        "networks": Network.objects.filter(owner=request.user),
+        "stores":stores, "rows":rows, "networks":Network.objects.filter(owner=request.user),
+        "period":period, "total_orders":sum(row["orders"] for row in sales.values()),
+        "total_revenue":sum((row["revenue"] for row in sales.values()), Decimal("0.00")),
+        "total_units":sum(row["units"] or 0 for row in stock.values()),
+        "has_managed_stores":bool(managed_ids),
     })
 
 
