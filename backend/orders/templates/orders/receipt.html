@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido registrado</title></head><body>
+<h1>Pedido demonstrativo registrado</h1><p>Filial: {{ store.name }}</p><p>Pedido: {{ order.id }}</p>
+<ul>{% for line in order.lines.all %}<li>{{ line.quantity }} × {{ line.name }} — R$ {{ line.subtotal }}</li>{% endfor %}</ul><p>Total: R$ {{ order.total }}</p>
+<p>Sem cobrança e sem valor fiscal.</p><a href="{% url 'store-catalog' store.slug %}">Voltar ao catálogo</a></body></html>

@@ -1,0 +1,52 @@
+name: Django + PostgreSQL 17
+on:
+  push:
+    branches: [main, 'review/multiloja']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kibarato_ci
+          POSTGRES_USER: kibarato_ci
+          POSTGRES_PASSWORD: ephemeral_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kibarato_ci -d kibarato_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.postgres
+      DJANGO_DEBUG: '1'
+      DJANGO_SECRET_KEY: ci-temporary-not-a-production-secret-0123456789
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: kibarato_ci
+      POSTGRES_USER: kibarato_ci
+      POSTGRES_PASSWORD: ephemeral_ci_only
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: '5432'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python manage.py test -v 2

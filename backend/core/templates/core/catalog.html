@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ store.name }} — KI BARATO</title></head>
-<body><a href="{% url 'home' %}">Trocar loja</a><h1>{{ store.name }}</h1>
+<body><a href="{% url 'home' %}">Trocar loja</a><h1>{{ store.name }}</h1><a href="{% url 'cart' store.slug %}">Ver carrinho</a>
 <form method="get"><label for="q">Pesquisar produtos</label><input id="q" name="q" value="{{ q }}"><button>Buscar</button></form>
-<ul>{% for offer in offers %}<li><strong>{{ offer.product.name }}</strong> — {{ offer.product.category }} — R$ {{ offer.price }} — estoque: {{ offer.stock }}</li>{% empty %}<li>Nenhum produto encontrado.</li>{% endfor %}</ul>
-<p>Catálogo demonstrativo. Compras ainda não disponíveis.</p>
+<ul>{% for offer in offers %}<li><strong>{{ offer.product.name }}</strong> — {{ offer.product.category }} — R$ {{ offer.price }} — estoque: {{ offer.stock }}{% if offer.stock %}<form method="post" action="{% url 'set-quantity' store.slug offer.id %}">{% csrf_token %}<label>Quantidade <input name="quantity" type="number" min="1" max="999" value="1" required></label><button>Adicionar ao carrinho</button></form>{% endif %}</li>{% empty %}<li>Nenhum produto encontrado.</li>{% endfor %}</ul>
+<p>Catálogo e pedidos demonstrativos, sem pagamento real.</p>
 </body></html>

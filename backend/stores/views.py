@@ -140,3 +140,10 @@ def movement_history(request, slug, offer_id):
     offer = get_object_or_404(store.offers, pk=offer_id)
     return render(request, "stores/movements.html", {"store": store, "offer": offer,
         "movements": offer.movements.select_related("actor")[:100]})
+
+
+@login_required
+def store_orders(request, slug):
+    store = managed_store(request.user, slug)
+    return render(request, "stores/orders.html", {"store": store,
+        "orders": store.orders.prefetch_related("lines")[:100]})

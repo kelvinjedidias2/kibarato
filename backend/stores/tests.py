@@ -91,7 +91,7 @@ class IsolationTests(TestCase):
         response = self.client.get("/loja/a/")
         self.assertContains(response, "10.00")
         self.assertNotContains(response, "12.00")
-        self.assertNotContains(response, "999")
+        self.assertNotContains(response, "estoque: 999")
         self.assertNotContains(response, "99.00")
 
     def test_public_search(self):

@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedidos</title></head><body>
+<h1>Pedidos demonstrativos — {{ store.name }}</h1>
+{% for order in orders %}<section><h2>{{ order.id }}</h2><p>{{ order.created_at }} — {{ order.get_channel_display }} — R$ {{ order.total }}</p><ul>{% for line in order.lines.all %}<li>{{ line.quantity }} × {{ line.name }} — R$ {{ line.subtotal }}</li>{% endfor %}</ul></section>{% empty %}<p>Nenhum pedido.</p>{% endfor %}
+<a href="{% url 'store-inventory' store.slug %}">Voltar ao estoque</a></body></html>

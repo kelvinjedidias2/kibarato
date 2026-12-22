@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrinho — {{ store.name }}</title></head><body>
+<h1>Carrinho — {{ store.name }}</h1><a href="{% url 'store-catalog' store.slug %}">Continuar comprando</a>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% for row in rows %}<section><h2>{{ row.offer.product.name }}</h2><p>R$ {{ row.offer.price }} × {{ row.quantity }} = R$ {{ row.subtotal }}</p>
+<form method="post" action="{% url 'set-quantity' store.slug row.offer.id %}">{% csrf_token %}<label>Quantidade (0 remove) <input type="number" min="0" max="999" name="quantity" value="{{ row.quantity }}" required></label><button>Atualizar</button></form></section>{% empty %}<p>Carrinho vazio.</p>{% endfor %}
+<p>Total estimado: R$ {{ total }}</p>
+{% if token %}<form method="post" action="{% url 'clear-cart' store.slug %}">{% csrf_token %}<button>Limpar carrinho</button></form>{% endif %}
+{% if rows and not unavailable %}<form method="post" action="{% url 'finish-order' store.slug %}">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button>Finalizar pedido demonstrativo</button></form>{% endif %}
+<p>Preços e disponibilidade são verificados no servidor ao finalizar. Nenhum pagamento real.</p>
+</body></html>
