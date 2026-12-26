@@ -1,0 +1,4 @@
+{% extends "pos/base.html" %}{% block content %}
+<h1>Fechar caixa #{{ session.pk }}</h1>
+{% if session.closed_at %}<p>Caixa já encerrado.</p><a href="{% url 'pos-session' store.slug session.pk %}">Ver resumo</a>{% else %}<section><p>Conte o dinheiro físico no caixa. Pix e cartão não entram nessa contagem. Após confirmar, o caixa não aceita novas vendas.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirmar fechamento</button></form></section>{% endif %}<a href="{% url 'pos-home' store.slug %}">Voltar</a>
+{% endblock %}

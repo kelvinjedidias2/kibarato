@@ -1,0 +1,5 @@
+{% extends "pos/base.html" %}{% block content %}
+<h1>Caixa da filial</h1><p class="note">Ambiente demonstrativo: não processa pagamentos nem emite documentos fiscais.</p>
+<section>{% if active %}<h2>Seu caixa está aberto</h2><p>Fundo inicial: R$ {{ active.opening_cash }}</p><div class="actions"><a class="button" href="{% url 'pos-sale' store.slug active.pk %}">Registrar venda</a><a href="{% url 'pos-close' store.slug active.pk %}">Encerrar caixa</a></div>{% else %}<h2>Abrir caixa</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Abrir meu caixa</button></form>{% endif %}</section>
+<section><h2>Histórico de caixas autorizados</h2><div class="table"><table><thead><tr><th>Caixa</th><th>Operador</th><th>Abertura</th><th>Situação</th></tr></thead><tbody>{% for item in sessions %}<tr><td><a href="{% url 'pos-session' store.slug item.pk %}">#{{ item.pk }}</a></td><td>{{ item.operator.username }}</td><td>{{ item.opened_at }}</td><td>{% if item.closed_at %}Encerrado{% else %}Aberto{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nenhum caixa.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

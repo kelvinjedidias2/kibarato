@@ -1,0 +1,29 @@
+{% extends "pos/base.html" %}{% load l10n %}{% block content %}
+<h1>Venda presencial · Caixa #{{ session.pk }}</h1>
+<p class="note">Simulação de venda. Pix/cartão são registros manuais, sem cobrança. Recibo sem valor fiscal.</p>
+{% if session.closed_at %}<p>Caixa encerrado.</p>{% else %}
+<form method="post" id="sale-form">{% csrf_token %}{{ form.non_field_errors }}{{ form.request_id.errors }}{{ form.request_id }}
+<section><h2>Itens da venda</h2>
+<div id="lines"><div class="row line"><div class="product"><label>Produto<select name="offer" required><option value="">Selecione</option>{% for offer in offers %}<option value="{{ offer.pk }}" data-price="{{ offer.price|unlocalize }}">{{ offer.product.name }} · R$ {{ offer.price }} · Saldo {{ offer.stock }}</option>{% endfor %}</select></label></div><label>Quantidade<input name="quantity" type="number" min="1" max="999" required value="1"></label><button type="button" class="secondary remove">Remover</button></div></div>
+<button type="button" class="secondary" id="add">Adicionar item</button>
+<p class="muted">Até 30 produtos diferentes. O servidor recalcula os valores e verifica o estoque.</p>
+</section>
+<section><h2>Pagamento</h2><p class="total">Total estimado: R$ <span id="total">0,00</span></p><p>{{ form.expected_total.label_tag }}{{ form.expected_total }}{{ form.expected_total.errors }}</p><p>{{ form.method.label_tag }}{{ form.method }}{{ form.method.errors }}</p><p>{{ form.cash_received.label_tag }}{{ form.cash_received }}{{ form.cash_received.errors }}</p><p id="change" class="muted" aria-live="polite"></p><button type="submit">Confirmar venda demonstrativa</button></section></form>
+{{ selected|json_script:"selected-basket" }}
+<script>
+const lines=document.getElementById('lines'), prototype=lines.firstElementChild.cloneNode(true), total=document.getElementById('total'), expected=document.getElementById('id_expected_total'), method=document.getElementById('id_method'), received=document.getElementById('id_cash_received'), change=document.getElementById('change');
+function cents(value){const parts=String(value).split('.');if(!/^\d+$/.test(parts[0]) || (parts[1]!==undefined && !/^\d{1,2}$/.test(parts[1])))return null;const n=Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0'));return Number.isSafeInteger(n)?n:null;}
+function format(value){return (value/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function update(){let sum=0;for(const row of lines.children){const sel=row.querySelector('select'), p=cents(sel.selectedOptions[0]?.dataset.price||'0'), q=Number(row.querySelector('input').value);if(p!==null && Number.isInteger(q)&&q>=1&&q<=999)sum+=p*q;}
+total.textContent=format(sum);expected.value=(sum/100).toFixed(2);
+received.disabled=method.value!=='cash';if(received.disabled)received.value='';
+const n=cents(received.value);change.textContent=method.value==='cash'&&n!==null?(n>=sum?'Troco: R$ '+format(n-sum):'Valor entregue insuficiente'):'';
+document.getElementById('add').disabled=lines.children.length>=30;for(const row of lines.children)row.querySelector('.remove').disabled=lines.children.length===1;}
+function add(id='',qty=1){const row=prototype.cloneNode(true);row.querySelector('select').value=String(id);row.querySelector('input').value=qty;lines.appendChild(row);}
+const initial=JSON.parse(document.getElementById('selected-basket').textContent);if(initial.length){lines.replaceChildren();for(const [id,qty] of initial)add(id,qty);}
+document.getElementById('add').addEventListener('click',()=>{if(lines.children.length<30){add();update();lines.lastElementChild.querySelector('select').focus();}});
+lines.addEventListener('click',event=>{if(event.target.classList.contains('remove')&&lines.children.length>1){event.target.closest('.line').remove();update();}});
+document.getElementById('sale-form').addEventListener('input',update);document.getElementById('sale-form').addEventListener('change',update);update();
+</script>
+{% endif %}<div class="actions"><a href="{% url 'pos-home' store.slug %}">Voltar ao caixa</a><a href="{% url 'pos-close' store.slug session.pk %}">Fechar caixa</a></div>
+{% endblock %}
