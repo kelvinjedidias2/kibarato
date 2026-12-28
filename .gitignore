@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 media/
 staticfiles/
+
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

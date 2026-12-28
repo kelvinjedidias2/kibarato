@@ -10,7 +10,10 @@ Plataforma demonstrativa de gestão de redes de supermercados, desenvolvida em P
 - Base fiscal versionada para a transição de 2027 e captura de inventário.
 - PDV online demonstrativo: sessão de caixa, venda, pagamento manual, troco e fechamento.
 
-O projeto está em desenvolvimento. Não é certificado para operação fiscal real; ERP offline, integração financeira/fiscal e sincronização ainda são etapas futuras.
+- ERP desktop Tkinter com catálogo SQLite e fila de vendas offline.
+- Sincronização inicial autenticada com confirmação idempotente e conflitos preservados.
+
+O projeto está em desenvolvimento. Não é certificado para operação fiscal real; pagamentos, NF-e/NFC-e, resolução de conflitos assistida e controles de produção ainda são etapas futuras.
 
 ## Documentação técnica
 
@@ -22,5 +25,6 @@ O projeto está em desenvolvimento. Não é certificado para operação fiscal r
 - [Base fiscal 2027](docs/11_modulo_fiscal_2027.md)
 - [Inventário de transição](docs/12_inventario_transicao.md)
 - [PDV e caixa](docs/13_pdv_caixa.md)
+- [ERP desktop e sincronização](docs/14_erp_offline_sync.md)
 
-O workflow GitHub Actions aplica migrações e executa os testes em PostgreSQL 17. As notas didáticas foram desenvolvidas com assistência de IA para estudo, revisão e reprodução.
+O workflow GitHub Actions aplica migrações e executa os testes em PostgreSQL 17 e os testes do cliente SQLite. As notas didáticas foram desenvolvidas com assistência de IA para estudo, revisão e reprodução.
