@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import transaction
 
 from .models import Network, Store, StoreMembership, StoreProduct, InventoryMovement
 
@@ -49,10 +50,12 @@ class StoreProductAdmin(PlatformOnlyAdmin):
         return ("stock", "store", "product") if obj else ("stock",)
 
     def save_model(self, request, obj, form, change):
-        if change:
-            obj.save(update_fields=["price", "active"])
-        else:
-            super().save_model(request, obj, form, change)
+        with transaction.atomic():
+            Store.objects.select_for_update().get(pk=obj.store_id)
+            if change:
+                obj.save(update_fields=["price", "active"])
+            else:
+                super().save_model(request, obj, form, change)
 
     def has_delete_permission(self, request, obj=None):
         return False

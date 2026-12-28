@@ -59,7 +59,7 @@ class SyncTests(TestCase):
         self.assertEqual(result["session_id"],self.session.pk)
         self.assertEqual([r["id"] for r in result["offers"]],[self.offer.pk])
         self.assertNotIn(self.token,response.content.decode())
-        self.assertEqual(response["Cache-Control"],"private, no-store")
+        self.assertTrue({"private", "no-store"}.issubset({part.strip() for part in response["Cache-Control"].split(",")}))
 
     def test_idempotent_sale_and_fiscal_context(self):
         response=self.send()

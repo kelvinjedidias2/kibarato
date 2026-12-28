@@ -53,3 +53,9 @@ jobs:
       - name: Testes do ERP desktop SQLite
         working-directory: .
         run: python -m unittest desktop.tests -v
+      - name: Testes de backup e restauração SQLite
+        working-directory: .
+        run: python -m unittest ops.tests -v
+      - name: Ensaio real PostgreSQL em banco novo
+        working-directory: .
+        run: python -m ops.pg_recovery_smoke --container "${{ job.services.postgres.id }}"

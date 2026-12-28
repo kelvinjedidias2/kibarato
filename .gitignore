@@ -9,3 +9,9 @@ staticfiles/
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+
+# Arquivos de recuperação contêm dados privados — nunca versionar.
+backups/
+*.dump
+*.manifest.json
+*.pgpass

@@ -116,7 +116,9 @@ def edit_employee(request, slug, membership_id):
     membership = get_object_or_404(store.memberships, pk=membership_id)
     form = MembershipForm(request.POST if request.method == "POST" else None, instance=membership)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            Store.objects.select_for_update().get(pk=store.pk)
+            form.save(commit=False).save(update_fields=["role", "active"])
         return redirect("store-employees", slug=store.slug)
     return _form_page(request, store, form, "Editar acesso do funcionário")
 
@@ -148,7 +150,9 @@ def edit_offer(request, slug, offer_id):
     form = OfferUpdateForm(request.POST if request.method == "POST" else None, instance=offer)
     if request.method == "POST" and form.is_valid():
         # Não sobrescrever o saldo que outro caixa pode ter alterado.
-        form.save(commit=False).save(update_fields=["price", "active"])
+        with transaction.atomic():
+            Store.objects.select_for_update().get(pk=store.pk)
+            form.save(commit=False).save(update_fields=["price", "active"])
         return redirect("store-inventory", slug=store.slug)
     return _form_page(request, store, form, "Editar oferta")
 

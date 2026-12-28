@@ -198,7 +198,7 @@ class FiscalTests(TestCase):
         url=route+f"{snap.pk}.csv"
         response=self.client.get(url)
         self.assertEqual(response.status_code,200)
-        self.assertEqual(response["Cache-Control"],"private, no-store")
+        self.assertTrue({"private", "no-store"}.issubset({part.strip() for part in response["Cache-Control"].split(",")}))
         row=list(csv.DictReader(io.StringIO(response.content.decode())))[0]
         self.assertEqual(row["produto"],"'=1+1")
         self.assertEqual(row["custo_unitario"],"")
