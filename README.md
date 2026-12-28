@@ -2,6 +2,8 @@
 
 Plataforma demonstrativa de gestão de redes de supermercados, desenvolvida em Python/Django, PostgreSQL e HTML/CSS/JavaScript.
 
+[English version](README.en.md) · [Instalação e demonstração](docs/16_instalacao_demonstracao.md) · [Portfólio e entrevistas](docs/18_portfolio_entrevistas.md)
+
 ## Estado da branch review/multiloja
 
 - Administração de filiais e acesso por papel, com isolamento.
@@ -16,7 +18,18 @@ Plataforma demonstrativa de gestão de redes de supermercados, desenvolvida em P
 
 O projeto está em desenvolvimento. Não é certificado para operação fiscal real; pagamentos, NF-e/NFC-e, resolução de conflitos assistida e controles de produção ainda são etapas futuras.
 
-## Documentação técnica
+## Comece aqui
+
+1. [Instalação local e roteiro de demonstração](docs/16_instalacao_demonstracao.md): PostgreSQL, Docker, dados fictícios e GUI offline.
+2. [Arquitetura atual e diagramas](docs/17_arquitetura_atual.md): componentes, modelo de dados e fluxo de sincronização.
+3. [Portfólio e perguntas de entrevista PT/EN](docs/18_portfolio_entrevistas.md): decisões, Git/GitHub e exercícios.
+4. [Aceite, evidências, custos e próximos passos](docs/19_aceite_mvp.md): relatório atualizado e limites.
+
+**Evidência de 28/12/2026:** [CI PostgreSQL 17](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) com 105 testes aprovados e ensaio real de recuperação de 31 tabelas em banco novo. Interface Tkinter ainda requer validação visual em ambiente gráfico.
+
+## Documentação técnica por etapa
+
+As notas abaixo são registros históricos do incremento em que foram escritas. Para estado atual, use o guia de aceite acima.
 
 - [Plano multiloja](docs/05_plano_multiloja.md)
 - [Guia multiloja](docs/06_guia_multiloja.md)
@@ -29,4 +42,4 @@ O projeto está em desenvolvimento. Não é certificado para operação fiscal r
 - [ERP desktop e sincronização](docs/14_erp_offline_sync.md)
 - [Backup, recuperação e segurança](docs/15_backup_recuperacao_seguranca.md)
 
-O workflow GitHub Actions aplica migrações e executa os testes em PostgreSQL 17 e os testes do cliente SQLite. As notas didáticas foram desenvolvidas com assistência de IA para estudo, revisão e reprodução.
+O workflow GitHub Actions aplica migrações e executa os testes em PostgreSQL 17 e os testes do cliente SQLite, backup local e ensaio de recuperação PostgreSQL. As notas didáticas foram desenvolvidas com assistência de IA para estudo, revisão e reprodução.
