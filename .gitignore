@@ -15,3 +15,6 @@ backups/
 *.dump
 *.manifest.json
 *.pgpass
+
+# Evidências locais de QA (somente dados fictícios).
+qa-screenshots/

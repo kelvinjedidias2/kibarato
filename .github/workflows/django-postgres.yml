@@ -10,7 +10,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:17
@@ -59,3 +59,25 @@ jobs:
       - name: Ensaio real PostgreSQL em banco novo
         working-directory: .
         run: python -m ops.pg_recovery_smoke --container "${{ job.services.postgres.id }}"
+      - name: Instalar ferramentas de aceite visual
+        run: |
+          python -m pip install playwright Pillow
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y xvfb xauth
+      - name: Aceite Chromium (dados de teste PostgreSQL)
+        working-directory: .
+        env:
+          PYTHONPATH: .:backend
+          QA_SCREENSHOTS: ${{ github.workspace }}/qa-screenshots
+        run: python backend/manage.py test qa.web_smoke -v 2
+      - name: Aceite Tkinter em Xvfb (transporte simulado)
+        working-directory: .
+        env:
+          QA_SCREENSHOTS: ${{ github.workspace }}/qa-screenshots
+        run: xvfb-run -a -s "-screen 0 1280x900x24" python -m unittest desktop.gui_smoke -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kibarato-aceite-visual
+          path: qa-screenshots/
+          retention-days: 14
