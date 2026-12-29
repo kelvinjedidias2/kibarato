@@ -4,6 +4,8 @@ From repo root: PYTHONPATH=.:backend python backend/manage.py test qa.web_smoke
 (install playwright and Chromium; CHROMIUM_EXECUTABLE can select a system browser).
 """
 import os
+from concurrent.futures import ThreadPoolExecutor
+from django.db import connections
 from pathlib import Path
 from decimal import Decimal
 from io import StringIO
@@ -34,6 +36,17 @@ class BrowserAcceptance(LiveServerTestCase):
             page = context.new_page()
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
+            # Playwright sync owns an asyncio loop in this thread. Django ORM
+            # reads must run on a separate synchronous connection; do not turn
+            # off Django's async-safety guard.
+            def db_read(fn):
+                def work():
+                    try:
+                        return fn()
+                    finally:
+                        connections.close_all()
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    return pool.submit(work).result()
             def go(path):
                 result = page.goto(self.live_server_url + path)
                 self.assertEqual(result.status, 200, path)
@@ -59,7 +72,7 @@ class BrowserAcceptance(LiveServerTestCase):
             page.get_by_role("button", name="Finalizar pedido demonstrativo").click()
             expect(page.get_by_role("heading", name="Pedido demonstrativo registrado")).to_be_visible()
             snapshot("04-pedido")
-            offer.refresh_from_db()
+            db_read(offer.refresh_from_db)
             self.assertEqual(offer.stock, initial - 1)
             login("demo_caixa")
             expect(page.get_by_text("Operador de caixa — acesso de gestão restrito.")).to_be_visible()
@@ -78,9 +91,9 @@ class BrowserAcceptance(LiveServerTestCase):
             page.get_by_role("button", name="Confirmar venda demonstrativa").click()
             expect(page.get_by_role("heading", name="Recibo demonstrativo")).to_be_visible()
             snapshot("06-pdv-recibo")
-            offer.refresh_from_db()
+            db_read(offer.refresh_from_db)
             self.assertEqual(offer.stock, initial - 3)
-            self.assertEqual(Order.objects.filter(store=offer.store).count(), 2)
+            self.assertEqual(db_read(lambda: Order.objects.filter(store_id=offer.store_id).count()), 2)
             go("/gestao/")
             logout()
             login("demo_dono")
@@ -97,7 +110,7 @@ class BrowserAcceptance(LiveServerTestCase):
             snapshot("11-fiscal")
             page.get_by_role("link", name="Capturar e exportar saldos").click()
             page.get_by_role("button", name="Registrar saldo atual").click()
-            self.assertEqual(FiscalInventorySnapshot.objects.filter(store=offer.store).count(), 1)
+            self.assertEqual(db_read(lambda: FiscalInventorySnapshot.objects.filter(store_id=offer.store_id).count()), 1)
             link = page.get_by_role("link", name="Exportar CSV").get_attribute("href")
             csv = context.request.get(self.live_server_url + link)
             self.assertEqual(csv.status, 200)
@@ -123,7 +136,7 @@ class BrowserAcceptance(LiveServerTestCase):
             page.get_by_role("link", name="Encerrar caixa").click()
             page.locator("#id_counted_cash").fill("101.80")
             page.get_by_role("button", name="Confirmar fechamento").click()
-            session = CashSession.objects.get(store=offer.store)
+            session = db_read(lambda: CashSession.objects.get(store_id=offer.store_id))
             self.assertIsNotNone(session.closed_at)
             self.assertEqual(session.expected_cash, Decimal("101.80"))
             self.assertEqual(session.difference, Decimal("0.00"))

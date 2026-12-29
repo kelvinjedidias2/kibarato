@@ -57,6 +57,7 @@ Capturas do teste web: home, catálogo, carrinho, pedido, venda PDV, recibo, pai
 
 - [CI anterior, 28/12](https://github.com/kelvinjedidias2/kibarato/actions/runs/52410551921): sucesso com documentação e versão funcional.
 - [CI de aceite visual, 29/12](https://github.com/kelvinjedidias2/kibarato/actions/runs/52612268601): consulto status, etapas e artefato kibarato-aceite-visual quando disponível.
+- [Primeira tentativa com ambiente gráfico pronto](https://github.com/kelvinjedidias2/kibarato/actions/runs/52612873118): quatro capturas geradas, mas o teste parou na consulta ORM feita na mesma thread do Playwright (SynchronousOnlyOperation). Corrigi o teste para consultar em uma thread síncrona independente, sem desativar a proteção do Django. A lógica comercial não estava em falha.
 - Local de 29/12: Django check sem problemas; migrations sem alterações. SQLite executou 93 casos, 91 aprovados e 2 pulados por exigirem PostgreSQL; 12/12 testes desktop e backup aprovados.
 - O Chromium do executor local estava sem binário instalado e o download externo do navegador foi bloqueado. Também não havia display/Xvfb local. Por isso a renderização passou a depender do runner do GitHub; não alego validação visual local.
 
