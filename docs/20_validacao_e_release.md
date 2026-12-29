@@ -62,6 +62,20 @@ Capturas do teste web: home, catálogo, carrinho, pedido, venda PDV, recibo, pai
 - Local de 29/12: Django check sem problemas; migrations sem alterações. SQLite executou 93 casos, 91 aprovados e 2 pulados por exigirem PostgreSQL; 12/12 testes desktop e backup aprovados.
 - O Chromium do executor local estava sem binário instalado e o download externo do navegador foi bloqueado. Também não havia display/Xvfb local. Por isso a renderização passou a depender do runner do GitHub; não alego validação visual local.
 
+### Resultado final: aprovado
+
+[Execução 52613552344](https://github.com/kelvinjedidias2/kibarato/actions/runs/52613552344), commit [29d2730](https://github.com/kelvinjedidias2/kibarato/commit/29d2730a1e2bdcf48d1ecee2e83aaaa4a80102d3), concluída com sucesso em 29/12/2026. Evidências do log:
+
+- Django + PostgreSQL 17: 93 testes aprovados.
+- Desktop SQLite: 6 testes aprovados.
+- Backup SQLite: 6 testes aprovados.
+- Aceite real no Chromium: 1 jornada com 14 telas, pedidos, PDV, estoque, fiscal, isolamento e painel mobile.
+- Aceite Tkinter real em Xvfb: 1 jornada com janela, widgets, venda local, reinício, fila e retry; transporte simulado.
+- **107 testes automatizados aprovados**, além do ensaio PostgreSQL que comparou 31 tabelas em destino novo (origem intacta).
+- 16 capturas geradas e inspecionadas: [galeria permanente](evidencias/2026-12-29/README.md), [artefato original da CI](https://github.com/kelvinjedidias2/kibarato/actions/runs/52613552344/artifacts/18184111198) (temporário).
+
+A revisão visual mostrou que catálogo, carrinho, pedidos, estoque e funcionários são interfaces HTML básicas; painel, PDV e fiscal têm layout estilizado. A GUI desktop é funcional e simples; o painel mobile passou a verificação de largura de 390 px (o botão Criar filial quebra em duas linhas). Não é um redesign nem uma certificação de UX. Valores/datas nos exemplos usam parcialmente formatação internacional; localização completa PT-BR está pendente. Não houve teste em todos os tamanhos, hardware ou navegadores.
+
 Permanecem pendentes testes com Windows/WSLg, impressora, leitor, balança e outros periféricos reais, acessibilidade ampla, carga, pagamentos, regras fiscais/homologação, restauração em produção e controles operacionais descritos no [aceite](19_aceite_mvp.md).
 
 ## 5. Publicação de versão

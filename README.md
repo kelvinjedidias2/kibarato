@@ -25,7 +25,7 @@ O projeto está em desenvolvimento. Não é certificado para operação fiscal r
 3. [Portfólio e perguntas de entrevista PT/EN](docs/18_portfolio_entrevistas.md): decisões, Git/GitHub e exercícios.
 4. [Aceite, evidências, custos e próximos passos](docs/19_aceite_mvp.md): relatório atualizado e limites.
 
-**Evidência de 28/12/2026:** [CI PostgreSQL 17](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) com 105 testes aprovados e ensaio real de recuperação de 31 tabelas em banco novo. Interface Tkinter ainda requer validação visual em ambiente gráfico.
+**Evidência de 28/12/2026:** [CI PostgreSQL 17](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) com 105 testes aprovados e ensaio real de recuperação de 31 tabelas em banco novo. **Atualização 29/12:** [CI final](https://github.com/kelvinjedidias2/kibarato/actions/runs/52613552344), 107 testes aprovados, 16 capturas reais de Chromium e Tkinter em Xvfb; [galeria](docs/evidencias/2026-12-29/README.md). Hardware/Windows real ainda requer teste.
 
 - [Validação final e publicação do MVP](docs/20_validacao_e_release.md): roteiro de aceite de 29/12 e evidências.
 

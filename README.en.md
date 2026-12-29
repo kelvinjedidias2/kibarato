@@ -45,11 +45,11 @@ Keep the token private. From the project root on a graphical machine with Tk ins
 python3 -m desktop.app --db ./demo-terminal.sqlite3
 ```
 
-On Windows use py -3.12 -m desktop.app --db ./demo-terminal.sqlite3. Enter the local HTTP origin and token. Sync the catalog; stop the web container to simulate an outage, create a fictional sale, restart the GUI, start the web container and sync again. Do not close the central cash session before pending sales are reconciled. GUI/hardware validation remains manual. See the complete [demo guide](docs/16_instalacao_demonstracao.md).
+On Windows use py -3.12 -m desktop.app --db ./demo-terminal.sqlite3. Enter the local HTTP origin and token. Sync the catalog; stop the web container to simulate an outage, create a fictional sale, restart the GUI, start the web container and sync again. Do not close the central cash session before pending sales are reconciled. A real Linux Tkinter GUI smoke test now runs in Xvfb with simulated transport; Windows/hardware validation remains manual. See the complete [demo guide](docs/16_instalacao_demonstracao.md).
 
 ## Test evidence
 
-The [December 28 CI run](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) passed 93 Django PostgreSQL tests, 6 desktop tests and 6 backup tests (105 total). A real PostgreSQL dump was restored to a new database and 31 tables were compared, preserving the source. This is not a code coverage metric or production security certification.
+The [December 28 CI run](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) passed 93 Django PostgreSQL tests, 6 desktop tests and 6 backup tests (105 total). A real PostgreSQL dump was restored to a new database and 31 tables were compared, preserving the source. The [December 29 final run](https://github.com/kelvinjedidias2/kibarato/actions/runs/52613552344) additionally passed a Chromium browser journey and a real Tkinter window journey (107 tests total), with [16 screenshots](docs/evidencias/2026-12-29/README.md). This is not a code coverage metric or production security certification.
 
 ```bash
 docker compose exec web python manage.py check
