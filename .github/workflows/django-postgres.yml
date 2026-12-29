@@ -80,6 +80,7 @@ jobs:
           QA_SCREENSHOTS: ${{ github.workspace }}/qa-screenshots
         run: python backend/manage.py test qa.web_smoke -v 2
       - name: Aceite Tkinter em Xvfb (transporte simulado)
+        if: ${{ !cancelled() }}
         working-directory: .
         env:
           QA_SCREENSHOTS: ${{ github.workspace }}/qa-screenshots

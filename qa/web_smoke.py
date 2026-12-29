@@ -34,6 +34,7 @@ class BrowserAcceptance(LiveServerTestCase):
                                          args=["--no-sandbox"])
             context = browser.new_context(viewport={"width": 1280, "height": 800})
             page = context.new_page()
+            page.set_default_timeout(8000)
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             # Playwright sync owns an asyncio loop in this thread. Django ORM
@@ -80,7 +81,8 @@ class BrowserAcceptance(LiveServerTestCase):
             page.get_by_role("link", name="Abrir PDV").click()
             page.locator("#id_opening_cash").fill("50.00")
             page.get_by_role("button", name="Abrir meu caixa").click()
-            page.get_by_role("link", name="Registrar venda").click()
+            # Opening a cash session redirects directly to the sale form.
+            expect(page.locator("#sale-form")).to_be_visible()
             page.locator('select[name="offer"]').select_option(str(offer.pk))
             page.locator('input[name="quantity"]').fill("2")
             page.locator("#id_method").select_option("cash")
