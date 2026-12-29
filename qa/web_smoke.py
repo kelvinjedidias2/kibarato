@@ -1,6 +1,6 @@
 """Optional actual Chromium UI acceptance; run only on an isolated Django test DB.
 
-From repo root: PYTHONPATH=backend python backend/manage.py test qa.web_smoke
+From repo root: PYTHONPATH=.:backend python backend/manage.py test qa.web_smoke
 (install playwright and Chromium; CHROMIUM_EXECUTABLE can select a system browser).
 """
 import os

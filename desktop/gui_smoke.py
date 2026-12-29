@@ -62,7 +62,7 @@ class DesktopGUI(TestCase):
                     app.record_button.invoke()
                     root.update()
                     self.assertEqual(database.sales()[0]["status"], "pending")
-                    self.assertEqual(app.products.item("1")["values"][-1], 3)
+                    self.assertEqual(int(app.products.item("1")["values"][-1]), 3)
                     self.assertEqual(app.total.get(), "R$ 0,00")
             finally:
                 root.destroy()

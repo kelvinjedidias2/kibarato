@@ -27,6 +27,8 @@ O projeto está em desenvolvimento. Não é certificado para operação fiscal r
 
 **Evidência de 28/12/2026:** [CI PostgreSQL 17](https://github.com/kelvinjedidias2/kibarato/actions/runs/52391869829) com 105 testes aprovados e ensaio real de recuperação de 31 tabelas em banco novo. Interface Tkinter ainda requer validação visual em ambiente gráfico.
 
+- [Validação final e publicação do MVP](docs/20_validacao_e_release.md): roteiro de aceite de 29/12 e evidências.
+
 ## Documentação técnica por etapa
 
 As notas abaixo são registros históricos do incremento em que foram escritas. Para estado atual, use o guia de aceite acima.

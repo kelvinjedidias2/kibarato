@@ -60,6 +60,8 @@ python3 -m unittest desktop.tests ops.tests -v
 
 The local Compose configuration is not a public deployment. Stop with docker compose stop; do not delete database volumes or commit credentials, local databases or backups.
 
+See the [final acceptance and release guide](docs/20_validacao_e_release.md) for browser/desktop UI test reproduction and release scope.
+
 ## Limitations and next steps
 
 No real card/Pix processing, NF-e/NFC-e issuance, fiscal contingency, complete Brazilian tax calculation (including Roraima/ALC and Simples), hardware certification, automatic conflict reconciliation, central offline stock quotas, automated offsite backups, or independent security audit. Future commercial use requires specialist review, load and security testing, operational monitoring and production hosting with appropriate TLS and database privileges. No claims of real customers or production operation.
